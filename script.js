@@ -14,7 +14,7 @@ function initPortfolio() {
     }
 
     // --- Interactive Ambient Canvas ---
-    initAmbientCanvas('orb-canvas-container');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) initAmbientCanvas('orb-canvas-container');
 
     // --- Gooey Nav Indicator ---
     const navLinksContainer = document.querySelector('.nav-links');
@@ -374,7 +374,12 @@ function initAmbientCanvas(containerId) {
     container.appendChild(canvas);
 
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     let width, height;
+    let visible = true, frame = 0;
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible && !frame && !document.hidden) frame = requestAnimationFrame(animate); });
+    observer.observe(container);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && visible && !frame) frame = requestAnimationFrame(animate); });
 
     function resize() {
         width = canvas.width = container.offsetWidth;
@@ -390,6 +395,8 @@ function initAmbientCanvas(containerId) {
     ];
 
     function animate() {
+        frame = 0;
+        if (!visible || document.hidden) return;
         ctx.clearRect(0, 0, width, height);
         orbs.forEach(orb => {
             orb.x += orb.vx;
@@ -408,7 +415,18 @@ function initAmbientCanvas(containerId) {
             ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
             ctx.fill();
         });
-        requestAnimationFrame(animate);
+        frame = requestAnimationFrame(animate);
     }
-    animate();
+    frame = requestAnimationFrame(animate);
 }
+
+// Pointer-controlled depth; independent of GSAP transform animations.
+(function premiumDepth(){
+ const media=matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+ document.querySelectorAll('.project-showcase-card,.code-editor-section').forEach(card=>{
+  let frame=0;
+  const reset=()=>{cancelAnimationFrame(frame);frame=0;card.style.removeProperty('--tilt-angle');card.style.removeProperty('--tilt-axis');};
+  card.addEventListener('pointermove',e=>{if(!media.matches||e.pointerType==='touch')return;const x=e.clientX,y=e.clientY;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const r=card.getBoundingClientRect();if(!r.width||!r.height)return;const dx=(x-r.left)/r.width-.5,dy=(y-r.top)/r.height-.5;card.style.setProperty('--tilt-axis',(-dy)+' '+dx+' 0');card.style.setProperty('--tilt-angle',Math.min(5,Math.hypot(dx,dy)*8)+'deg');});});
+  card.addEventListener('pointerleave',reset);card.addEventListener('pointercancel',reset);media.addEventListener('change',reset);
+ });
+})();
