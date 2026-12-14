@@ -8,7 +8,7 @@ const motion=matchMedia('(prefers-reduced-motion: no-preference) and (pointer:fi
 const visual=document.querySelector('[data-tilt]');let frame=0;
 visual.addEventListener('pointermove',e=>{if(!motion.matches)return;const x=e.clientX,y=e.clientY;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const r=visual.getBoundingClientRect();visual.style.setProperty('--rx',((.5-(y-r.top)/r.height)*8)+'deg');visual.style.setProperty('--ry',(((x-r.left)/r.width-.5)*8)+'deg');});});
 const reset=()=>{cancelAnimationFrame(frame);visual.style.removeProperty('--rx');visual.style.removeProperty('--ry');};visual.addEventListener('pointerleave',reset);visual.addEventListener('pointercancel',reset);motion.addEventListener('change',reset);
-if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal');observer.unobserve(e.target);}});},{threshold:.12});document.querySelectorAll('.section-head,.project,.tile,.contact-panel').forEach(e=>observer.observe(e));}
+if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('reveal');observer.unobserve(e.target);}});},{threshold:.12});document.querySelectorAll('.section-head,.tile,.contact-panel').forEach(e=>observer.observe(e));}
 // Prepare a genuine email draft; never claim a message was sent by this static site.
 const enquiryForm=document.getElementById('enquiry-form');
 if(enquiryForm){enquiryForm.addEventListener('submit',event=>{event.preventDefault();if(!enquiryForm.reportValidity())return;const data=new FormData(enquiryForm);const name=String(data.get('name')).trim(),email=String(data.get('email')).trim(),subject=String(data.get('subject')).trim(),message=String(data.get('message')).trim();const status=document.getElementById('enquiry-status');if(!name||!email||!subject||!message){status.textContent='Please complete every field.';return;}const body=['Name: '+name,'Email: '+email,'','Message:',message].join('\n');status.textContent='Your email draft is ready. Please send it from your email application.';window.location.href='mailto:rameshtaradi126@gmail.com?subject='+encodeURIComponent(subject.replace(/[\r\n]/g,' '))+'&body='+encodeURIComponent(body);});}
@@ -33,4 +33,12 @@ if(enquiryForm){enquiryForm.addEventListener('submit',event=>{event.preventDefau
  details.forEach(item=>item.addEventListener('toggle',()=>{if(item.open)details.forEach(other=>{if(other!==item)other.open=false;});}));
  if(!matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches)return;
  cards.forEach(card=>{let raf=0;card.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const x=e.clientX,y=e.clientY;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const r=card.getBoundingClientRect();card.style.setProperty('--px',(x-r.left)+'px');card.style.setProperty('--py',(y-r.top)+'px');});});card.addEventListener('pointerleave',()=>{cancelAnimationFrame(raf);card.style.removeProperty('--px');card.style.removeProperty('--py');});});
+})();
+
+/* V8: reveal project cards in reading order, once, without changing layout. */
+(function projectScrollReveal(){
+ if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const cards=[...document.querySelectorAll('#projects .project')];
+ const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const i=cards.indexOf(entry.target);entry.target.style.setProperty('--enter-delay',innerWidth>720?(i%2)*90+'ms':'0ms');entry.target.classList.add('project-enter');observer.unobserve(entry.target);}}, {threshold:.12});
+ cards.forEach(card=>observer.observe(card));
 })();
