@@ -25,3 +25,12 @@ if(enquiryForm){enquiryForm.addEventListener('submit',event=>{event.preventDefau
  links.addEventListener('pointerleave',()=>{hovered=null;place(active);});
  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);if(document.fonts)document.fonts.ready.then(queue);queue();
 })();
+
+/* V7: lightweight pointer lighting and one expanded project at a time. */
+(function compactProjects(){
+ const cards=Array.from(document.querySelectorAll('#projects .project'));
+ const details=cards.map(card=>card.querySelector('.case')).filter(Boolean);
+ details.forEach(item=>item.addEventListener('toggle',()=>{if(item.open)details.forEach(other=>{if(other!==item)other.open=false;});}));
+ if(!matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches)return;
+ cards.forEach(card=>{let raf=0;card.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const x=e.clientX,y=e.clientY;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const r=card.getBoundingClientRect();card.style.setProperty('--px',(x-r.left)+'px');card.style.setProperty('--py',(y-r.top)+'px');});});card.addEventListener('pointerleave',()=>{cancelAnimationFrame(raf);card.style.removeProperty('--px');card.style.removeProperty('--py');});});
+})();
