@@ -85,3 +85,6 @@ html{scroll-padding-top:116px}
 @media(max-width:950px){#projects .projects{gap:18px}#projects .project-content{padding:16px}#projects .project-image{margin-inline:12px}}
 @media(max-width:720px){#projects .section-head{grid-template-columns:1fr;gap:16px;margin-bottom:24px}#projects .projects{grid-template-columns:1fr;max-width:none;gap:20px}#projects .project-image{height:auto;aspect-ratio:2/1}#projects .project-content{grid-template-rows:none;gap:10px}#projects .project-desc{min-height:0}}
 @media(prefers-reduced-motion:reduce){#projects .project.project-enter{animation:none!important}#projects .project-image:hover img{filter:none}}
+
+/* V9 — accessible resume actions */
+.resume-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.resume-actions .button{min-height:44px;padding:10px 16px;font-size:13px;gap:9px}.resume-download{background:#203a37;color:#c2ffe1;border:1px solid #547e6d}.resume-download:hover{background:#a7f3d0;color:#0a241d}.resume-actions svg{flex:none;transition:transform .2s}.resume-download:hover svg{transform:translateY(2px)}.resume-view:hover svg{transform:translateY(-2px)}@media(max-width:480px){.resume-actions .button{flex:1 1 150px}}@media(prefers-reduced-motion:reduce){.resume-actions svg{transition:none;transform:none!important}}
